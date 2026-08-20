@@ -11,9 +11,9 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 from pathlib import Path
-from decouple import config, Csv
-import dj_database_url
 import os
+import dj_database_url
+from django.conf import settings
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -23,13 +23,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = config('SECRET_KEY')
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-fake-key-for-testing')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = config('DEBUG', default=False, cast=bool)
+DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
 
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=Csv())
-USE_CLOUDFLARE = config('USE_CLOUDFLARE', cast=bool, default=False)
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+USE_CLOUDFLARE = os.environ.get('USE_CLOUDFLARE', 'False').lower() == 'true'
 
 
 # Application definition
@@ -94,7 +94,7 @@ WSGI_APPLICATION = 'CognIQ.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-if config('DEBUG', cast=bool):
+if DEBUG:
     DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -104,7 +104,7 @@ if config('DEBUG', cast=bool):
 else:
     print("Production DB is Active.")
     DATABASES = {
-        'default': dj_database_url.parse(config('DB_DATABASE_URL'))
+        'default': dj_database_url.parse(os.environ.get('DB_DATABASE_URL', 'sqlite:///db.sqlite3'))
     }
 
 # Password validation
@@ -176,7 +176,7 @@ LOGIN_URL = '/accounts/login/'
 # Note: Password reset is disabled as it requires email. Admins can reset passwords via Django admin.
 
 # Security settings
-if not DEBUG and config('REQUIRE_HTTPS', cast=bool):
+if not DEBUG and os.environ.get('REQUIRE_HTTPS', 'False').lower() == 'true':
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
@@ -192,11 +192,11 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 if USE_CLOUDFLARE:
     print("Using Cloudflare Bucket")
-    CLOUDFLARE_R2_BUCKET= config("CLOUDFLARE_R2_BUCKET", cast=str, default='devmate')
-    CLOUDFLARE_R2_ACCESS_KEY= config("CLOUDFLARE_R2_ACCESS_KEY")
-    CLOUDFLARE_R2_BUCKET_ENDPOINT= config("CLOUDFLARE_R2_BUCKET_ENDPOINT")
-    CLOUDFLARE_R2_SECRET_KEY= config("CLOUDFLARE_R2_SECRET_KEY")
-    CLOUDFLARE_R2_PUBLIC_URL = config('CLOUDFLARE_R2_PUBLIC_URL')
+    CLOUDFLARE_R2_BUCKET= os.environ.get('CLOUDFLARE_R2_BUCKET', 'devmate')
+    CLOUDFLARE_R2_ACCESS_KEY= os.environ.get('CLOUDFLARE_R2_ACCESS_KEY')
+    CLOUDFLARE_R2_BUCKET_ENDPOINT= os.environ.get('CLOUDFLARE_R2_BUCKET_ENDPOINT')
+    CLOUDFLARE_R2_SECRET_KEY= os.environ.get('CLOUDFLARE_R2_SECRET_KEY')
+    CLOUDFLARE_R2_PUBLIC_URL = os.environ.get('CLOUDFLARE_R2_PUBLIC_URL', 'https://test.r2.cloudflare.com')
     R2_PUBLIC_DOMAIN = CLOUDFLARE_R2_PUBLIC_URL.replace('https://', '')
     
     # Media Files Config (private)
